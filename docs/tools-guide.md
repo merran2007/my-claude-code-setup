@@ -361,6 +361,110 @@ Estos son "mejoras" para tmux que se instalan solos. No tenes que hacer nada.
 
 ---
 
+## Overstory - Dashboard de Agentes
+
+**Que es:** Un "control center" para ver todos tus agentes trabajando en tiempo real. Imaginate un dashboard que te muestra: que está haciendo cada agente, qué tareas tiene pendientes, cuánto progresó, y si algo salió mal.
+
+**Analogía:** Es como el "flight control center" de un aeropuerto. El controlador aéreo ve todos los aviones en el radar: dónde están, adónde van, si hay problemas. Overstory hace eso con tus agentes.
+
+**Para que lo usamos:**
+- Orquestar múltiples agentes sin escribir código complejo
+- Ver el estado de todos los bots en tiempo real
+- Coordinar tareas paralelas (backend, frontend, tests, docs)
+- Detectar conflictos antes de que exploten
+- Guardar el estado y retomar donde quedó
+
+**Ejemplo visual:**
+```
+┌─────────────────────────────────────────────┐
+│         OVERSTORY ORCHESTRATOR              │
+├─────────────────────────────────────────────┤
+│                                              │
+│  StockBot [██████░░] 60%                     │
+│  └─ Scanning Polymarket...                   │
+│  └─ Task: predict_index_movement             │
+│                                              │
+│  SportsBot [████████░] 80%                   │
+│  └─ Comparing odds vs Polymarket...          │
+│  └─ Task: find_edges                         │
+│                                              │
+│  HyperBot [██░░░░░░░] 20%                    │
+│  └─ Running crypto screener...               │
+│  └─ Task: scan_altcoins                      │
+│                                              │
+│  📊 Total: 3 agentes, 2 completados, 1 error│
+│                                              │
+└─────────────────────────────────────────────┘
+```
+
+**Cómo se usa:**
+
+1. **Instalar Overstory:**
+```bash
+# Ya viene instalado en el setup global
+overstory --version
+```
+
+2. **Crear configuración para tu proyecto:**
+```yaml
+# .overstory/trading-bot-arena.yaml
+orchestrator:
+  name: "Trading Bot Arena"
+  bots:
+    - name: stockbot
+      port: 8890
+      timeout: 300
+    - name: sportsbot
+      port: 8892
+      timeout: 300
+    - name: hyperbot
+      port: 8891
+      timeout: 300
+```
+
+3. **Inicializar Overstory en tu proyecto:**
+```bash
+cd /your/project
+overstory init --config .overstory/trading-bot-arena.yaml
+```
+
+4. **Iniciar la orquestación:**
+```bash
+overstory start
+# Se abre un dashboard en http://localhost:9000
+```
+
+5. **Mandar tareas a agentes:**
+En Claude Code, simplemente decís:
+```
+Usando Overstory, quiero que:
+- StockBot busque nuevos mercados de stocks
+- SportsBot escanee los juegos de hoy
+- HyperBot revise las top 20 cryptos
+- Todo en paralelo
+```
+
+Claude automáticamente:
+- Divide las tareas
+- Las manda a Overstory
+- Monitorea el progreso
+- Coordina dependencias
+- Guarda el estado
+
+**Ventajas de Overstory:**
+- ✅ Ver TODOS los agentes en un solo lugar
+- ✅ No se pisan unos a otros (coordinación automática)
+- ✅ Reanudar tareas si algo falla
+- ✅ Historial de ejecuciones guardado
+- ✅ Alertas si algo se demora o explota
+
+**Cuando NO usar Overstory:**
+- Tareas simples con 1-2 agentes (usa Agent Teams)
+- Tareas que no se pueden paralelizar bien
+- Si solo necesitas ver stdout/logs (usa `cc`)
+
+---
+
 ## Resumen: Cuando Usar Que
 
 | Situacion | Que usar | Dificultad |
